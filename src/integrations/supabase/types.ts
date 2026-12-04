@@ -153,6 +153,34 @@ export type Database = {
         }
         Relationships: []
       }
+      test_events: {
+        Row: {
+          created_at: string
+          event: string
+          id: string
+          test_type: string
+          user_id: string | null
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event: string
+          id?: string
+          test_type: string
+          user_id?: string | null
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          event?: string
+          id?: string
+          test_type?: string
+          user_id?: string | null
+          visit_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

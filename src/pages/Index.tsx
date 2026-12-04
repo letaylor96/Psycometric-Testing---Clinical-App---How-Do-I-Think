@@ -36,6 +36,7 @@ import { useToast } from '@/hooks/use-toast';
 import { clearPremiumReturnState } from '@/pages/PaymentSuccess';
 import { useDiscoverMyMind } from '@/hooks/useDiscoverMyMind';
 import { DiscoverMyMindBanner } from '@/components/DiscoverMyMindBanner';
+import { trackTestEvent } from '@/lib/trackTestEvent';
 
 type GameState = 
   | 'landing' 
@@ -62,6 +63,16 @@ const Index = () => {
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const [gameState, setGameState] = useState<GameState>('landing');
+  const prevGameStateRef = useRef<GameState>('landing');
+  useEffect(() => {
+    const prev = prevGameStateRef.current;
+    prevGameStateRef.current = gameState;
+    if (gameState.endsWith('quiz')) {
+      trackTestEvent(gameState === 'quiz' ? 'iq' : gameState.replace(/-quiz$/, ''), 'started');
+    } else if (gameState.endsWith('results') && (prev.endsWith('quiz') || prev === 'depth-analyzing')) {
+      trackTestEvent(gameState === 'results' ? 'iq' : gameState.replace(/-results$/, ''), 'completed');
+    }
+  }, [gameState]);
   const [previewType, setPreviewType] = useState<AssessmentType | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
